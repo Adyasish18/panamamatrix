@@ -15,4 +15,4 @@ Each value is a 4-byte float, so 100,000 options use 2,000,000 bytes.
 The block is owned by an Arena and freed when the Arena is closed.
 
 ## Progress
-- Week 1: off-heap OptionTable (done). Largest size tested: [write yours here]
+- Week 1: off-heap OptionTable (done). Largest size tested: 10,000,000
