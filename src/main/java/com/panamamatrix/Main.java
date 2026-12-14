@@ -1,17 +1,27 @@
 package com.panamamatrix;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+    public static void main(String[] args) {
+        int rows = 100_000_000;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+        OptionTable table = new OptionTable(rows);
+        table.fillRandom(42);
+
+        System.out.println("Rows: " + table.rows());
+        System.out.println("Off-heap bytes: " + table.byteSize());
+        for (int i = 0; i < 3; i++) {
+            System.out.printf("Row %d: spot=%.2f strike=%.2f time=%.2f vol=%.2f rate=%.2f%n", i,
+                    table.get(OptionTable.SPOT, i), table.get(OptionTable.STRIKE, i),
+                    table.get(OptionTable.TIME, i), table.get(OptionTable.VOL, i),
+                    table.get(OptionTable.RATE, i));
+        }
+
+        table.close();
+
+        try {
+            table.get(OptionTable.SPOT, 0);
+        } catch (IllegalStateException e) {
+            System.out.println("After close: " + e.getMessage());
         }
     }
 }
