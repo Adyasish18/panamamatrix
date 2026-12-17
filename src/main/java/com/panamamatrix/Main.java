@@ -2,7 +2,7 @@ package com.panamamatrix;
 
 public class Main {
     public static void main(String[] args) {
-        int rows = 100_000_000;
+        int rows = 4;
 
         OptionTable table = new OptionTable(rows);
         table.fillRandom(42);
