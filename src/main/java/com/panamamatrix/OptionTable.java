@@ -26,6 +26,7 @@ public final class OptionTable implements AutoCloseable {
 
     public int rows() { return rows; }
     public long byteSize() { return segment.byteSize(); }
+    public MemorySegment segment() { return segment; }
 
     public float get(int column, int row) {
         return segment.getAtIndex(ValueLayout.JAVA_FLOAT, (long) column * rows + row);
