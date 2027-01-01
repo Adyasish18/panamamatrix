@@ -12,6 +12,7 @@ pricing, without JNI and without garbage-collection pauses.
 ## Results (100,000 options, 50 warm-up runs and 30 timed runs)
 
 Black-Scholes:
+
 | Version | Time | Speedup |
 |---|---|---|
 | Scalar (heap float[]) | 4.58 ms | 1.0x |
@@ -19,6 +20,7 @@ Black-Scholes:
 | Vector API (off-heap MemorySegment) | 0.63 ms | 7.24x |
 
 Greeks (Delta, Gamma, Vega, Theta):
+
 | Version | Time | Speedup |
 |---|---|---|
 | Scalar | 6.72 ms | 1.0x |
@@ -53,10 +55,16 @@ with the off-heap vector Black-Scholes.
 Limitation: the buffer is single-threaded (confined Arena); a multi-producer version
 would use the LMAX Disruptor.
 
+## Generational ZGC & CLI Audit (BenchmarkCliReport)
+Executed 100,000 off-heap options (50 warm-up, 30 timed runs) with `-XX:+UseZGC`:
+- **ZGC Minor & Major Pauses:** 0 ms total stop-the-world pause time across 5 pause events.
+- **CLI Throughput:** 70.73M–158.73M options/sec with deterministic `Arena.close()` cleanup.
+
 ## How to run
 VM options in IntelliJ (or on the java command line):
-- Classes that use the Vector API: --add-modules jdk.incubator.vector
-- NativeDemo (removes a warning): --enable-native-access=ALL-UNNAMED
+- Classes that use the Vector API: `--add-modules jdk.incubator.vector`
+- NativeDemo (removes a warning): `--enable-native-access=ALL-UNNAMED`
+- BenchmarkCliReport (Generational ZGC + GC logging): `-XX:+UseZGC -Xlog:gc*:file=gc.log:time,uptime,level,tags --add-modules jdk.incubator.vector`
 
 Main classes:
 - BaselineRun: scalar Monte Carlo baseline
@@ -69,6 +77,7 @@ Main classes:
 - NativeDemo: C library calls
 - ArenaProof: off-heap memory freed on Arena.close()
 - OffHeapTickBuffer, TickRepriceDemo: tick ingestion and repricing
+- BenchmarkCliReport: unified CLI latency, throughput, memory, and ZGC pause audit
 
 ## Notes
 - The vector code uses float and the scalar code uses double, so part of the speedup
@@ -81,4 +90,4 @@ Main classes:
 - Week 1: off-heap OptionTable and scalar baseline (done)
 - Week 2: Vector API, C-library binding, benchmark and Arena proof (done)
 - Week 3: Greeks and off-heap tick ingestion (done)
-- Week 4: Generational ZGC and CLI latency/throughput report (next)
+- Week 4: Generational ZGC and CLI latency/throughput report (done)
